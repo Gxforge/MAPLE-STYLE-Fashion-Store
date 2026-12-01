@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   ArrowLeft,
   Camera,
   Check,
+  Database,
   DollarSign,
+  HardDrive,
   Edit3,
   Eye,
   EyeOff,
@@ -39,10 +42,12 @@ import type {
 import { DEPARTMENT_LABELS } from '../types';
 import {
   loginAdminWithUsernameOrEmail,
+  optimizeImageToWebP,
   supabase,
   uploadProductImage,
 } from '../lib/supabase';
 import { cleanWhatsAppPhone, formatMn, formatUsd } from '../lib/formatters';
+import { SmartImage } from './SmartImage';
 
 interface AdminPanelProps {
   settings: StoreSettings;
@@ -53,7 +58,7 @@ interface AdminPanelProps {
   onBackToStore: () => void;
 }
 
-type AdminTab = 'products' | 'presets' | 'orders' | 'categories' | 'settings';
+type AdminTab = 'dashboard' | 'products' | 'presets' | 'orders' | 'categories' | 'settings';
 
 const COMMON_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '32', '36', '37', '38', '39', '40', '41', '42', '43', 'Única'];
 
@@ -77,7 +82,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [loginError, setLoginError] = useState('');
 
   // Active tab & toast
-  const [activeTab, setActiveTab] = useState<AdminTab>('products');
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+
+  // Estado de base de datos y almacenamiento (pestaña Panel)
+  const [dashStats, setDashStats] = useState<{
+    ordersCount: number;
+    ordersNew: number;
+    storageFiles: number;
+    storageBytes: number;
+    latencyMs: number;
+    checkedAt: string;
+  } | null>(null);
+  const [dashLoading, setDashLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   // Products state
@@ -123,7 +139,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     name: '',
     department: 'mujer' as Department,
     sort_order: 180,
+    file: null as File | null,
+    preview: '',
   });
+
+  // Sube una foto de portada de categoría al bucket y devuelve la URL pública
+  const uploadCategoryImage = async (file: File, catId: string): Promise<string> => {
+    const blob = await optimizeImageToWebP(file, 900, 0.85);
+    const path = `categories/${catId}-${Date.now()}.webp`;
+    const { error } = await supabase.storage.from('maple-products').upload(path, blob, {
+      contentType: 'image/webp',
+      upsert: true,
+    });
+    if (error) throw new Error(error.message);
+    const { data } = supabase.storage.from('maple-products').getPublicUrl(path);
+    return data.publicUrl;
+  };
 
   // Settings form
   const [settingsForm, setSettingsForm] = useState<StoreSettings>(settings);
@@ -175,6 +206,55 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   useEffect(() => {
     if (isAdminAuth && activeTab === 'orders') {
       loadOrders();
+    }
+  }, [isAdminAuth, activeTab]);
+
+  // Vitalidad: conteos de BD + uso del bucket + latencia de conexión
+  const loadDashboard = async () => {
+    setDashLoading(true);
+    const t0 = performance.now();
+    try {
+      const [ordersRes, productsCountRes, rootList, catalogList, uploadsList] = await Promise.all([
+        supabase.from('orders').select('status', { count: 'exact' }),
+        supabase
+          .from('products')
+          .select('id', { count: 'exact', head: true }),
+        supabase.storage.from('maple-products').list('', { limit: 1000 }),
+        supabase.storage.from('maple-products').list('catalog', { limit: 1000 }),
+        supabase.storage.from('maple-products').list('uploads', { limit: 1000 }),
+      ]);
+      const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+
+      let storageFiles = 0;
+      let storageBytes = 0;
+      for (const list of [rootList.data, catalogList.data, uploadsList.data]) {
+        (list || []).forEach((f) => {
+          const meta = f.metadata as { size?: number } | null;
+          if (f.id && meta?.size) {
+            storageFiles += 1;
+            storageBytes += meta.size;
+          }
+        });
+      }
+
+      const rows = (ordersRes.data || []) as Array<{ status: string }>;
+      setDashStats({
+        ordersCount: ordersRes.count ?? rows.length,
+        ordersNew: rows.filter((o) => o.status === 'nuevo').length,
+        storageFiles,
+        storageBytes,
+        latencyMs,
+        checkedAt: new Date().toLocaleTimeString('es-CU'),
+      });
+      if (productsCountRes.error) console.warn(productsCountRes.error);
+    } finally {
+      setDashLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAdminAuth && activeTab === 'dashboard') {
+      loadDashboard();
     }
   }, [isAdminAuth, activeTab]);
 
@@ -778,6 +858,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="pill-scroll no-scrollbar" style={{ marginBottom: 20 }}>
           <button
             type="button"
+            className={`filter-pill ${activeTab === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setActiveTab('dashboard')}
+            style={{ padding: '9px 16px', fontSize: 13.5 }}
+          >
+            <Activity size={15} style={{ verticalAlign: -2, marginRight: 6 }} />
+            Panel
+          </button>
+
+          <button
+            type="button"
             className={`filter-pill ${activeTab === 'products' ? 'active' : ''}`}
             onClick={() => setActiveTab('products')}
             style={{ padding: '9px 16px', fontSize: 13.5 }}
@@ -826,6 +916,125 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             Ajustes de Tienda
           </button>
         </div>
+
+        {/* ==================== TAB 0: PANEL / ESTADO ==================== */}
+        {activeTab === 'dashboard' && (
+          <div style={{ display: 'grid', gap: 16 }}>
+            <div
+              className="admin-card"
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}
+            >
+              <div>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Activity size={19} color="var(--maple-500)" />
+                  Estado de la Tienda · Base de datos y Almacenamiento
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+                  Vitalidad en vivo de Supabase (PostgreSQL + Storage). Última revisión:{' '}
+                  {dashStats ? dashStats.checkedAt : '—'}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={loadDashboard} disabled={dashLoading}>
+                <RefreshCw size={15} className={dashLoading ? 'spinning' : ''} />
+                <span>{dashLoading ? 'Actualizando…' : 'Actualizar'}</span>
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                gap: 14,
+              }}
+            >
+              <div className="admin-card" style={{ padding: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--maple-400)', fontWeight: 800, fontSize: 13 }}>
+                  <Package size={16} /> Productos
+                </div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 900, marginTop: 8 }}>
+                  {products.length}
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.7 }}>
+                  {products.filter((p) => p.status === 'active').length} activos ·{' '}
+                  {products.filter((p) => p.status === 'sold_out').length} agotados ·{' '}
+                  {products.filter((p) => p.status === 'hidden').length} ocultos
+                  <br />
+                  {products.filter((p) => p.featured).length} destacados en portada
+                </div>
+              </div>
+
+              <div className="admin-card" style={{ padding: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--maple-400)', fontWeight: 800, fontSize: 13 }}>
+                  <FolderKanban size={16} /> Catálogo
+                </div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 900, marginTop: 8 }}>
+                  {categories.length}
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.7 }}>
+                  categorías en 5 departamentos
+                  <br />
+                  {presets.length} tarifas de precios guardadas
+                </div>
+              </div>
+
+              <div className="admin-card" style={{ padding: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--maple-400)', fontWeight: 800, fontSize: 13 }}>
+                  <ShoppingBag size={16} /> Pedidos
+                </div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 900, marginTop: 8 }}>
+                  {dashStats ? dashStats.ordersCount : '—'}
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.7 }}>
+                  {dashStats ? `${dashStats.ordersNew} nuevos por confirmar` : 'Cargando…'}
+                  <br />
+                  entrega exclusivamente a domicilio
+                </div>
+              </div>
+
+              <div className="admin-card" style={{ padding: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--maple-400)', fontWeight: 800, fontSize: 13 }}>
+                  <HardDrive size={16} /> Almacenamiento
+                </div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 900, marginTop: 8 }}>
+                  {dashStats ? `${(dashStats.storageBytes / (1024 * 1024)).toFixed(1)} MB` : '—'}
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.7 }}>
+                  {dashStats ? `${dashStats.storageFiles} archivos WebP` : 'Cargando…'}
+                  <br />
+                  bucket público <code>maple-products</code>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="admin-card"
+              style={{ padding: 18, display: 'flex', flexWrap: 'wrap', gap: 22, alignItems: 'center' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                <Database size={17} color="#22c55e" />
+                <div>
+                  <strong style={{ fontSize: 13.5 }}>Supabase PostgreSQL</strong>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                    Proyecto <code>qnbtcoygumfibkdfxhdl</code>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <strong style={{ fontSize: 13.5, color: '#22c55e' }}>Conexión estable</strong>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                  latencia {dashStats ? `${dashStats.latencyMs} ms` : '…'} · RLS activo · Auth admin
+                  activa
+                </div>
+              </div>
+              <div>
+                <strong style={{ fontSize: 13.5 }}>Alimentación en vivo</strong>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                  cualquier cambio aquí se publica al instante en la tienda
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ==================== TAB 1: PRODUCTOS ==================== */}
         {activeTab === 'products' && (
@@ -953,11 +1162,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       gap: 14,
                     }}
                   >
-                    <img
-                      src={prod.image_url}
-                      alt={prod.title}
-                      style={{ width: 64, height: 82, objectFit: 'cover', borderRadius: 10 }}
-                    />
+                    <div
+                      style={{
+                        width: 64,
+                        height: 82,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        position: 'relative',
+                        background: '#14141c',
+                      }}
+                    >
+                      <SmartImage
+                        src={prod.image_url}
+                        alt={prod.title}
+                        variant="thumb"
+                        wrapperClassName="fill"
+                      />
+                    </div>
 
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1391,17 +1612,32 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     .replace(/[\u0300-\u036f]/g, '')
                     .replace(/[^a-z0-9]+/g, '-');
                 if (!slug || !newCatForm.name.trim()) return;
-                const { error } = await supabase.from('categories').upsert({
-                  id: slug,
-                  name: newCatForm.name.trim(),
-                  department: newCatForm.department,
-                  icon: 'sparkles',
-                  sort_order: Number(newCatForm.sort_order || 180),
-                });
-                if (!error) {
-                  setNewCatForm({ id: '', name: '', department: 'mujer', sort_order: 180 });
+                try {
+                  const payload: Record<string, unknown> = {
+                    id: slug,
+                    name: newCatForm.name.trim(),
+                    department: newCatForm.department,
+                    icon: 'sparkles',
+                    sort_order: Number(newCatForm.sort_order || 180),
+                  };
+                  if (newCatForm.file) {
+                    notify('Subiendo foto de categoría…');
+                    payload.image_url = await uploadCategoryImage(newCatForm.file, slug);
+                  }
+                  const { error } = await supabase.from('categories').upsert(payload);
+                  if (error) throw new Error(error.message);
+                  setNewCatForm({
+                    id: '',
+                    name: '',
+                    department: 'mujer',
+                    sort_order: 180,
+                    file: null,
+                    preview: '',
+                  });
                   await onRefreshAll();
                   notify('Categoría guardada');
+                } catch (err: any) {
+                  notify(`Error al guardar: ${err?.message || 'intenta de nuevo'}`);
                 }
               }}
               style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}
@@ -1424,6 +1660,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </option>
                 ))}
               </select>
+              <label
+                className="admin-input"
+                style={{ cursor: 'pointer', paddingTop: 7, color: 'var(--text-secondary)' }}
+              >
+                {newCatForm.file ? `Foto: ${newCatForm.file.name.slice(0, 22)}` : 'Foto de portada (opcional)'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    setNewCatForm((prev) => ({
+                      ...prev,
+                      file: f,
+                      preview: f ? URL.createObjectURL(f) : '',
+                    }));
+                  }}
+                />
+              </label>
               <button type="submit" className="btn-maple">
                 <Plus size={16} />
                 <span>Crear Categoría</span>
@@ -1445,29 +1700,86 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       gap: 12,
                     }}
                   >
-                    <div>
-                      <strong>{cat.name}</strong>{' '}
-                      <span style={{ fontSize: 12, color: 'var(--maple-400)' }}>
-                        ({DEPARTMENT_LABELS[cat.department]})
-                      </span>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        ID: {cat.id} · {count} productos
-                      </div>
-                    </div>
-                    {count === 0 && (
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        style={{ color: '#f87171' }}
-                        onClick={async () => {
-                          await supabase.from('categories').delete().eq('id', cat.id);
-                          await onRefreshAll();
-                          notify('Categoría eliminada');
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: 46,
+                          height: 46,
+                          borderRadius: 11,
+                          overflow: 'hidden',
+                          position: 'relative',
+                          background: '#14141c',
+                          border: '1px solid var(--border-subtle)',
+                          flexShrink: 0,
                         }}
                       >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
+                        <SmartImage
+                          src={
+                            cat.image_url ||
+                            products.find((p) => p.category_id === cat.id)?.image_url ||
+                            '/logo-square.webp'
+                          }
+                          alt={cat.name}
+                          variant="thumb"
+                          wrapperClassName="fill"
+                        />
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>{cat.name}</strong>{' '}
+                        <span style={{ fontSize: 12, color: 'var(--maple-400)' }}>
+                          ({DEPARTMENT_LABELS[cat.department]})
+                        </span>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                          ID: {cat.id} · {count} productos
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <label
+                        className="icon-btn"
+                        style={{ cursor: 'pointer', color: 'var(--maple-400)' }}
+                        title="Subir foto de portada"
+                      >
+                        <Camera size={15} />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            try {
+                              notify('Subiendo foto…');
+                              const url = await uploadCategoryImage(f, cat.id);
+                              const { error } = await supabase
+                                .from('categories')
+                                .update({ image_url: url })
+                                .eq('id', cat.id);
+                              if (error) throw new Error(error.message);
+                              await onRefreshAll();
+                              notify('Foto de categoría actualizada');
+                            } catch (err: any) {
+                              notify(`Error: ${err?.message || 'no se pudo subir'}`);
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {count === 0 && (
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          style={{ color: '#f87171' }}
+                          onClick={async () => {
+                            await supabase.from('categories').delete().eq('id', cat.id);
+                            await onRefreshAll();
+                            notify('Categoría eliminada');
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}

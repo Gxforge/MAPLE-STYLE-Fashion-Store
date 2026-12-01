@@ -44,6 +44,7 @@ export interface Category {
   department: Department;
   icon: string;
   sort_order: number;
+  image_url?: string | null;
 }
 
 export interface PricePreset {

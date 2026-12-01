@@ -38,6 +38,7 @@ import { CartDrawer } from './CartDrawer';
 import { OrderTrackerModal } from './OrderTrackerModal';
 import { StylistModal } from './StylistModal';
 import { MapleIcon } from './MapleIcon';
+import { SmartImage } from './SmartImage';
 
 interface StorefrontViewProps {
   settings: StoreSettings;
@@ -200,7 +201,8 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     for (const cat of categories) {
       const catProds = publicProducts.filter((p) => p.category_id === cat.id);
       if (catProds.length === 0) continue;
-      const cover = (catProds.find((p) => p.featured) || catProds[0]).image_url;
+      const cover =
+        cat.image_url || (catProds.find((p) => p.featured) || catProds[0]).image_url;
       list.push({
         id: cat.id,
         label: `${cat.name} (${catProds.length})`,
@@ -210,6 +212,31 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     }
     return list;
   }, [categories, publicProducts]);
+
+  // Tarjetas grandes de departamento (estilo Yole Shop)
+  const departmentCards = useMemo(() => {
+    const kickers: Record<Department, string> = {
+      mujer: 'Vestidos · Tops · Conjuntos',
+      calzado_mujer: 'Suecas · Tacones · Sandalias',
+      hombre: 'Pullovers · Monos · Pantalones',
+      calzado_hombre: 'Suecas · Sandalias · Shorpetas',
+      relojes_accesorios: 'Casio · Olevs · Carteras',
+    };
+    return (Object.keys(DEPARTMENT_LABELS) as Department[])
+      .map((d) => {
+        const prods = publicProducts.filter((p) => p.department === d && p.status === 'active');
+        const cover =
+          (prods.find((p) => p.featured) || prods[0])?.image_url || '/hero-editorial.webp';
+        return {
+          id: d,
+          label: DEPARTMENT_LABELS[d],
+          kicker: kickers[d],
+          count: prods.length,
+          cover,
+        };
+      })
+      .filter((d) => d.count > 0);
+  }, [publicProducts]);
 
   const filteredProducts = useMemo(() => {
     let list = publicProducts.filter((p) => {
@@ -425,8 +452,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       <section className="hero-section">
         <div className="hero-card">
           <div className="hero-content">
-            <div className="hero-welcome-pill">{settings.welcome_banner}</div>
-
             <h1 className="hero-heading">
               Moda que te define.{' '}
               <span className="accent">{settings.slogan || 'Tu estilo, tu mejor versión.'}</span>
@@ -515,6 +540,36 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         </div>
       </section>
 
+      {/* Tarjetas grandes de departamento */}
+      {departmentCards.length > 0 && (
+        <section className="section-container" style={{ marginTop: 14 }}>
+          <div className="dept-rail no-scrollbar">
+            {departmentCards.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className={`dept-card ${selectedDept === d.id ? 'active' : ''}`}
+                onClick={() => {
+                  setOnlyFavorites(false);
+                  setSelectedDept(d.id);
+                  setSelectedCategory('all');
+                  scrollToCatalog();
+                }}
+              >
+                <SmartImage src={d.cover} alt={d.label} loading="lazy" variant="card" />
+                <span className="dept-card-shade" />
+                <span className="dept-card-body">
+                  <span className="dept-card-kicker">{d.kicker}</span>
+                  <strong className="dept-card-title">{d.label}</strong>
+                  <span className="dept-card-count">{d.count} modelos</span>
+                  <span className="dept-card-cta">Ver colección →</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Visual Story Circles */}
       <section className="section-container">
         <div className="stories-rail no-scrollbar">
@@ -534,7 +589,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               >
                 <div className="story-ring">
                   <div className="story-ring-inner">
-                    <img src={st.img} alt={st.label} loading="lazy" />
+                    <SmartImage src={st.img} alt={st.label} loading="lazy" variant="compact" />
                   </div>
                 </div>
                 <span className="story-label">{st.label}</span>

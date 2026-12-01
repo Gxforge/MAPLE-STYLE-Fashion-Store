@@ -6,6 +6,7 @@ import {
   formatProductPrice,
   formatUsd,
 } from '../lib/formatters';
+import { SmartImage } from './SmartImage';
 
 interface ProductCardProps {
   product: Product;
@@ -52,11 +53,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       onMouseLeave={() => setHovered(false)}
     >
       <div className="product-media" onClick={() => onOpenProduct(product)}>
-        <img
+        <SmartImage
           src={displayImg}
           alt={product.title}
           loading="lazy"
           decoding="async"
+          variant="card"
         />
 
         <div className="card-badges">

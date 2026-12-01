@@ -101,8 +101,10 @@ CREATE TABLE IF NOT EXISTS public.categories (
   name TEXT NOT NULL,
   department TEXT NOT NULL CHECK (department IN ('mujer', 'calzado_mujer', 'hombre', 'calzado_hombre', 'relojes_accesorios')),
   icon TEXT NOT NULL DEFAULT 'sparkles',
-  sort_order INTEGER NOT NULL DEFAULT 0
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  image_url TEXT
 );
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Minus, Plus, Send, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import type { CartItem, CurrencyCode, StoreSettings } from '../types';
 import { supabase } from '../lib/supabase';
+import { SmartImage } from './SmartImage';
 import {
   buildOrderWhatsAppUrl,
   formatMn,
@@ -164,11 +165,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         padding: 10,
                       }}
                     >
-                      <img
-                        src={item.product.image_url}
-                        alt={item.product.title}
-                        style={{ width: 68, height: 86, objectFit: 'cover', borderRadius: 9 }}
-                      />
+                      <div
+                        style={{
+                          width: 68,
+                          height: 86,
+                          borderRadius: 9,
+                          overflow: 'hidden',
+                          position: 'relative',
+                          background: '#14141c',
+                        }}
+                      >
+                        <SmartImage
+                          src={item.product.image_url}
+                          alt={item.product.title}
+                          variant="thumb"
+                          wrapperClassName="fill"
+                        />
+                      </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
                           <strong style={{ fontSize: 13, lineHeight: 1.3 }}>{item.product.title}</strong>

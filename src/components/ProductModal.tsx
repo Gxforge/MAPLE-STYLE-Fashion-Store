@@ -17,6 +17,7 @@ import {
   formatProductPrice,
   formatUsd,
 } from '../lib/formatters';
+import { SmartImage } from './SmartImage';
 
 interface ProductModalProps {
   product: Product;
@@ -113,10 +114,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 position: 'relative',
               }}
             >
-              <img
+              <SmartImage
                 src={activeImg}
                 alt={product.title}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                loading="eager"
+                variant="card"
               />
               {product.badge_text && (
                 <span className="maple-badge" style={{ position: 'absolute', top: 12, left: 12 }}>
@@ -146,7 +148,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       background: 'none',
                     }}
                   >
-                    <img src={imgUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <SmartImage src={imgUrl} alt="" variant="thumb" />
                   </button>
                 ))}
               </div>
