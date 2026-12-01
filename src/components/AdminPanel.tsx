@@ -606,9 +606,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         payment_info: settingsForm.payment_info,
         usd_to_mn_rate: Number(settingsForm.usd_to_mn_rate),
         default_markup_usd: Number(settingsForm.default_markup_usd),
-        partner_catalog_label: settingsForm.partner_catalog_label,
-        partner_catalog_url: settingsForm.partner_catalog_url,
-        show_partner_banner: Boolean(settingsForm.show_partner_banner),
         show_sold_out_public: Boolean(settingsForm.show_sold_out_public),
       })
       .eq('id', 'default');
@@ -1938,31 +1935,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                  Enlace Catálogo Aliado (Yole Shop / Marcelis)
-                </label>
-                <input
-                  className="admin-input"
-                  style={{ marginTop: 4 }}
-                  value={settingsForm.partner_catalog_url}
-                  onChange={(e) =>
-                    setSettingsForm({ ...settingsForm, partner_catalog_url: e.target.value })
-                  }
-                />
-              </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18, paddingTop: 22 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
-                  <input
-                    type="checkbox"
-                    checked={settingsForm.show_partner_banner}
-                    onChange={(e) =>
-                      setSettingsForm({ ...settingsForm, show_partner_banner: e.target.checked })
-                    }
-                  />
-                  Mostrar banner catálogo aliado
-                </label>
-
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
                   <input
                     type="checkbox"

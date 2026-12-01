@@ -200,6 +200,6 @@ export function isStoreOpenNow(openHour = 8, closeHour = 18): boolean {
 }
 
 export function generateOrderCode(): string {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `MS-${num}`;
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return `MS-${Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }

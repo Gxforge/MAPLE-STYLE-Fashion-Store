@@ -69,9 +69,9 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
   usd_to_mn_rate NUMERIC(10,2) NOT NULL DEFAULT 350,
   delivery_fee_usd NUMERIC(10,2) NOT NULL DEFAULT 0,
   default_markup_usd NUMERIC(10,2) NOT NULL DEFAULT 2,
-  partner_catalog_label TEXT NOT NULL DEFAULT 'Mira también nuestro catálogo aliado de Tenis, Motos y Equipos Solares',
-  partner_catalog_url TEXT NOT NULL DEFAULT 'https://yoleshop.ddns.net/?g=MARCELIS',
-  show_partner_banner BOOLEAN NOT NULL DEFAULT TRUE,
+  partner_catalog_label TEXT NOT NULL DEFAULT '',
+  partner_catalog_url TEXT NOT NULL DEFAULT '',
+  show_partner_banner BOOLEAN NOT NULL DEFAULT FALSE,
   show_sold_out_public BOOLEAN NOT NULL DEFAULT TRUE,
   instagram_url TEXT NOT NULL DEFAULT '',
   whatsapp_group_url TEXT NOT NULL DEFAULT '',
@@ -161,7 +161,7 @@ ALTER TABLE public.price_presets ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "price_presets_public_read" ON public.price_presets;
 CREATE POLICY "price_presets_public_read" ON public.price_presets
   FOR SELECT TO anon, authenticated
-  USING (TRUE);
+  USING (public.is_admin());
 
 DROP POLICY IF EXISTS "price_presets_admin_write" ON public.price_presets;
 CREATE POLICY "price_presets_admin_write" ON public.price_presets
@@ -309,7 +309,7 @@ AS $$
 DECLARE
   rec RECORD;
 BEGIN
-  SELECT order_code, customer_name, delivery_address, payment_currency, subtotal_usd, subtotal_mn, items, status, created_at, updated_at
+  SELECT order_code, status, created_at, updated_at
   INTO rec
   FROM public.orders
   WHERE upper(trim(order_code)) = upper(trim(p_code))
@@ -321,12 +321,6 @@ BEGIN
 
   RETURN jsonb_build_object(
     'order_code', rec.order_code,
-    'customer_name', rec.customer_name,
-    'delivery_address', rec.delivery_address,
-    'payment_currency', rec.payment_currency,
-    'subtotal_usd', rec.subtotal_usd,
-    'subtotal_mn', rec.subtotal_mn,
-    'items', rec.items,
     'status', rec.status,
     'created_at', rec.created_at,
     'updated_at', rec.updated_at
@@ -399,3 +393,13 @@ DROP TRIGGER IF EXISTS trg_maple_orders_updated_at ON public.orders;
 CREATE TRIGGER trg_maple_orders_updated_at
   BEFORE UPDATE ON public.orders
   FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
+
+-- El precio de costo es privado. El catálogo público solo puede leer las demás columnas.
+REVOKE SELECT ON public.products FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id, sku, title, brand, department, category_id, price_preset_id, currency, price, compare_at_price, sizes, sold_out_sizes, colors, fit_note, description, image_url, image_path, extra_images, status, featured, is_new, badge_text, sort_order, created_at, updated_at) ON public.products TO anon, authenticated;
+CREATE OR REPLACE FUNCTION public.get_admin_products() RETURNS SETOF public.products LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT * FROM public.products WHERE public.is_admin() ORDER BY sort_order LIMIT 1000;
+$$;
+REVOKE ALL ON FUNCTION public.get_admin_products() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_admin_products() TO authenticated;
+REVOKE TRUNCATE, TRIGGER, REFERENCES ON ALL TABLES IN SCHEMA public FROM anon, authenticated;

@@ -58,6 +58,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
 
+    if (!navigator.onLine) {
+      setErrorMsg('Necesitas conexión a internet para enviar tu pedido. Tu bolsa se conservará.');
+      return;
+    }
     setSubmitting(true);
     const orderCode = generateOrderCode();
 
@@ -72,7 +76,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         image_url: it.product.image_url,
       }));
 
-      await supabase.from('orders').insert({
+      const { error } = await supabase.from('orders').insert({
         order_code: orderCode,
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
@@ -86,8 +90,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         notes: notes.trim(),
         status: 'nuevo',
       });
+      if (error) throw error;
     } catch {
-      // Incluso si hay red lenta, abrimos WhatsApp sin bloquear la compra
+      setSubmitting(false);
+      setErrorMsg('No se pudo guardar el pedido. Comprueba tu conexión e inténtalo de nuevo; tu bolsa se conserva.');
+      return;
     }
 
     const waUrl = buildOrderWhatsAppUrl({

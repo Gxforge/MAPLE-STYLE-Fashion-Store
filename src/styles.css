@@ -1421,3 +1421,8 @@ a {
 .spinning {
   animation: smart-spin 0.8s linear infinite;
 }
+
+/* The footer sits at the bottom even when a filter returns few results. */
+.storefront-layout { min-height: 100vh; display: flex; flex-direction: column; }
+@media (max-width: 768px) { .storefront-layout { padding-bottom: 70px; } }
+.offline-notice { background:#33200f; color:#ffd2ac; text-align:center; padding:10px 16px; font-size:13px; line-height:1.5; }

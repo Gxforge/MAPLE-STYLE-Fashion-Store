@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { PackageSearch, Search, Truck, X } from 'lucide-react';
+import { PackageSearch, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { formatMn, formatUsd } from '../lib/formatters';
 
 interface OrderTrackerModalProps {
   initialCode?: string;
@@ -62,13 +61,13 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
         </div>
 
         <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: '10px 0 16px' }}>
-          Ingresa el código de tu pedido (por ejemplo <strong>MS-4821</strong>) para consultar su estado en vivo.
+          Ingresa el código de tu pedido (por ejemplo <strong>MS-A1B2C3D4E5F67890</strong>) para consultar su estado en vivo.
         </p>
 
         <form onSubmit={handleTrack} style={{ display: 'flex', gap: 8 }}>
           <input
             className="admin-input"
-            placeholder="Ej: MS-4821"
+            placeholder="Ej: MS-A1B2C3D4E5F67890"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
           />
@@ -96,7 +95,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               color: '#fca5a5',
             }}
           >
-            No encontramos un pedido con ese código. Verifica que esté bien escrito (ej. MS-1234).
+            No encontramos un pedido con ese código. Verifica que esté bien escrito (ej. MS-A1B2C3D4E5F67890).
           </div>
         )}
 
@@ -129,30 +128,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               </span>
             </div>
 
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              <div>
-                <strong>Cliente:</strong> {order.customer_name}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                <Truck size={14} color="var(--maple-400)" />
-                <span>{order.delivery_address}</span>
-              </div>
-            </div>
 
-            <div
-              style={{
-                borderTop: '1px solid var(--border-subtle)',
-                paddingTop: 10,
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: 14,
-              }}
-            >
-              <span>Total ({order.payment_currency}):</span>
-              <strong>
-                {formatUsd(Number(order.subtotal_usd))} · {formatMn(Number(order.subtotal_mn))}
-              </strong>
-            </div>
           </div>
         )}
       </div>

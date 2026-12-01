@@ -1,18 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Clock,
-  CreditCard,
-  ExternalLink,
   Flame,
   Heart,
   Home,
-  MessageCircle,
   PackageSearch,
   Search,
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
-  Truck,
   X,
 } from 'lucide-react';
 import type {
@@ -312,7 +307,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     onlyFavorites;
 
   return (
-    <div style={{ paddingBottom: 76 }}>
+    <div className="storefront-layout">
       {/* Sticky Header */}
       <header className="site-header">
         <div className="site-header-inner">
@@ -774,103 +769,11 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         )}
       </section>
 
-      {/* Partner Full Catalog Banner (Tenis, Motos & Equipos Solares) */}
-      {settings.show_partner_banner && settings.partner_catalog_url && (
-        <section className="section-container" style={{ marginTop: 18 }}>
-          <div
-            style={{
-              background:
-                'linear-gradient(125deg, rgba(255,106,0,0.16) 0%, rgba(20,20,30,0.95) 60%, #0d0d14 100%)',
-              border: '1px solid var(--maple-border)',
-              borderRadius: 22,
-              padding: '24px 26px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 16,
-            }}
-          >
-            <div>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  letterSpacing: '0.06em',
-                  color: 'var(--maple-400)',
-                  textTransform: 'uppercase',
-                }}
-              >
-                CATÁLOGO ALIADO OFICIAL
-              </span>
-              <h3
-                style={{
-                  margin: '4px 0 6px',
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 20,
-                  fontWeight: 800,
-                }}
-              >
-                {settings.partner_catalog_label}
-              </h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-                Explora +430 artículos adicionales en Tenis 3A/G5, Motos Eléctricas y Equipos Solares.
-              </p>
-            </div>
-            <a
-              href={settings.partner_catalog_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-maple"
-            >
-              <span>Abrir Catálogo Completo</span>
-              <ExternalLink size={16} />
-            </a>
-          </div>
-        </section>
-      )}
-
-      {/* Store Information & Guarantees */}
-      <section className="section-container" style={{ marginTop: 12 }}>
-        <div className="info-cards-grid">
-          <div className="info-card">
-            <Truck size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Entregas a Domicilio</h4>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {settings.delivery_info} Llevamos tu pedido directo a la puerta de tu casa con total seguridad.
-            </p>
-          </div>
-
-          <div className="info-card">
-            <CreditCard size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Métodos de Pago</h4>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {settings.payment_info} Cambia la vista entre USD y MN en cualquier momento arriba en la tienda.
-            </p>
-          </div>
-
-          <div className="info-card">
-            <Clock size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Horario de Atención</h4>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {settings.schedule_text}. Puedes armar tu pedido en la web a cualquier hora y te atendemos de inmediato.
-            </p>
-          </div>
-
-          <div className="info-card">
-            <MessageCircle size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Atención Personalizada</h4>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              ¿Te interesa algún artículo? Agrégalo a tu bolsa o toca el botón de WhatsApp indicando foto, talla y color.
-            </p>
-          </div>
-        </div>
-      </section>
-
+      <div style={{ height: 48, flexShrink: 0 }} aria-hidden="true" />
       {/* Footer */}
       <footer
         style={{
-          marginTop: 48,
+          marginTop: 'auto',
           borderTop: '1px solid var(--border-subtle)',
           background: '#050508',
           padding: '34px 16px',
