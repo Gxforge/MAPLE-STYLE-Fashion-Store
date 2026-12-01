@@ -31,6 +31,7 @@ import { StylistModal } from './StylistModal';
 import { MapleIcon } from './MapleIcon';
 import { SmartImage } from './SmartImage';
 import { CarouselRail } from './CarouselRail';
+import { trackStoreEvent } from '../lib/analytics';
 
 interface StorefrontViewProps {
   settings: StoreSettings;
@@ -75,6 +76,11 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   });
 
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const lastTrackedProduct = useRef<string | null>(null);
+  useEffect(() => {
+    if (activeProduct && lastTrackedProduct.current !== activeProduct.id) void trackStoreEvent('product_view', activeProduct.id);
+    lastTrackedProduct.current = activeProduct?.id || null;
+  }, [activeProduct]);
   const [cartOpen, setCartOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
   const [lastOrderCode, setLastOrderCode] = useState('');

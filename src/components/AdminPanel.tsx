@@ -48,6 +48,7 @@ import {
 } from '../lib/supabase';
 import { cleanWhatsAppPhone, formatMn, formatUsd } from '../lib/formatters';
 import { SmartImage } from './SmartImage';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
 
 interface AdminPanelProps {
   settings: StoreSettings;
@@ -917,6 +918,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {/* ==================== TAB 0: PANEL / ESTADO ==================== */}
         {activeTab === 'dashboard' && (
           <div style={{ display: 'grid', gap: 16 }}>
+            <AnalyticsDashboard />
             <div
               className="admin-card"
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}

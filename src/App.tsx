@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_STORE_SETTINGS,
   type Category,
@@ -9,6 +9,7 @@ import {
 import { supabase } from './lib/supabase';
 import { StorefrontView } from './components/StorefrontView';
 import { AdminPanel } from './components/AdminPanel';
+import { trackStoreEvent } from './lib/analytics';
 
 const CACHE_KEY = 'maple_public_catalog_v1';
 function readPublicCache() {
@@ -27,6 +28,11 @@ export const App: React.FC = () => {
   const [presets, setPresets] = useState<PricePreset[]>([]);
   const [products, setProducts] = useState<Product[]>(() => cached?.products || []);
   const [loading, setLoading] = useState(!cached);
+  const lastTrackedRoute = useRef<'store' | 'admin' | null>(null);
+  useEffect(() => {
+    if (route === 'store' && lastTrackedRoute.current !== 'store') void trackStoreEvent('page_view');
+    lastTrackedRoute.current = route;
+  }, [route]);
 
   const navigate = (path: '/' | '/admin') => {
     window.history.pushState({}, '', path);
