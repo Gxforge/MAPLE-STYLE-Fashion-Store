@@ -30,6 +30,7 @@ import { OrderTrackerModal } from './OrderTrackerModal';
 import { StylistModal } from './StylistModal';
 import { MapleIcon } from './MapleIcon';
 import { SmartImage } from './SmartImage';
+import { CarouselRail } from './CarouselRail';
 
 interface StorefrontViewProps {
   settings: StoreSettings;
@@ -55,6 +56,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc' | 'newest'>('featured');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [visibleCount, setVisibleCount] = useState(30);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -294,6 +296,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     setSelectedCategory('all');
     setSelectedSize('');
     setPriceFilter('all');
+    setSortBy('featured');
     setSearchQuery('');
     setOnlyFavorites(false);
   };
@@ -455,7 +458,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </strong>
             <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Ver colección →</span>
           </div>
-          <div className="dept-rail" tabIndex={0} role="region" aria-label="Categorías, desplazamiento horizontal">
+          <CarouselRail className="dept-rail" label="categorías">
             {departmentCards.map((d) => (
               <button
                 key={d.id}
@@ -478,13 +481,13 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 </span>
               </button>
             ))}
-          </div>
+          </CarouselRail>
         </section>
       )}
 
       {/* Visual Story Circles */}
       <section className="section-container">
-        <div className="stories-rail" tabIndex={0} role="region" aria-label="Subcategorías, desplazamiento horizontal">
+        <CarouselRail className="stories-rail" label="subcategorías">
           {storyItems.map((st) => {
             const active = selectedCategory === st.id && !onlyFavorites;
             return (
@@ -508,7 +511,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               </button>
             );
           })}
-        </div>
+        </CarouselRail>
       </section>
 
       {/* Spotlight VIP Horizontal Rail (shown when no narrow search is active) */}
@@ -543,7 +546,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </div>
           </div>
 
-          <div className="spotlight-rail" tabIndex={0} role="region" aria-label="Productos destacados, desplazamiento horizontal">
+          <CarouselRail className="spotlight-rail" label="productos destacados">
             {featuredProducts.map((prod) => (
               <ProductCard
                 key={`spot-${prod.id}`}
@@ -556,13 +559,26 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 onQuickAdd={(p, sz) => addToCart(p, sz)}
               />
             ))}
-          </div>
+          </CarouselRail>
         </section>
       )}
 
       {/* Main Catalog & Smart Filters */}
       <section className="section-container" ref={catalogRef}>
-        <div className="filter-toolbar">
+        <div className="catalog-topbar">
+          <div className="catalog-count">
+            Mostrando <strong>{filteredProducts.length}</strong> modelos
+            {onlyFavorites ? ' en tus favoritos' : ''}
+            {selectedSize ? ` · Talla ${selectedSize}` : ''}
+          </div>
+          <div className="catalog-actions">
+            {(hasActiveFilters || sortBy !== 'featured') && <button type="button" className="filter-clear" onClick={resetAllFilters}>Limpiar</button>}
+            <button type="button" className={`filter-toggle ${hasActiveFilters || sortBy !== 'featured' ? 'has-filters' : ''}`} aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen(v => !v)}>
+              <SlidersHorizontal size={16} /><span>Filtros</span>{(hasActiveFilters || sortBy !== 'featured') && <span className="filter-indicator" aria-label="Filtros activos" />}
+            </button>
+          </div>
+        </div>
+        <div id="catalog-filters" className="filter-toolbar" hidden={!filtersOpen}>
           {/* Row 1: Departments + Sort */}
           <div className="filter-row">
             <div className="pill-scroll">
@@ -690,24 +706,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               )}
             </div>
           </div>
-        </div>
-
-        {/* Results Count */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            margin: '16px 2px 14px',
-            fontSize: 13.5,
-            color: 'var(--text-secondary)',
-          }}
-        >
-          <span>
-            Mostrando <strong style={{ color: '#fff' }}>{filteredProducts.length}</strong> modelos
-            {onlyFavorites ? ' en tus favoritos' : ''}
-            {selectedSize ? ` · Talla ${selectedSize}` : ''}
-          </span>
         </div>
 
         {/* Grid */}
