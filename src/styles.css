@@ -1508,3 +1508,9 @@ a {
   .catalog-count { font-size: 12px; }
   .filter-toggle { padding: 7px 11px; }
 }
+
+/* Asistente: resultados y correcciones claras, sin sugerir prendas irrelevantes. */
+.stylist-status { margin-top: 16px; font-size: 12.5px; color: var(--text-secondary); }
+.stylist-correction { padding: 0; border: 0; background: none; color: var(--maple-400); font-size: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.stylist-empty { margin-top: 12px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 12px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.stylist-image { position: relative; width: 100%; aspect-ratio: 3/4; overflow: hidden; background: var(--bg-card); }

@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import type { Product, StoreSettings } from '../types';
-import { formatUsd, matchesSmartSearch } from '../lib/formatters';
+import { formatUsd, toUsdPrice } from '../lib/formatters';
+import { searchStylistProducts } from '../lib/stylistSearch';
+import { SmartImage } from './SmartImage';
 
 interface StylistModalProps {
   products: Product[];
@@ -11,12 +13,12 @@ interface StylistModalProps {
 }
 
 const QUICK_PROMPTS = [
-  { label: 'Vestidos de noche & gala', query: 'vestido largo' },
-  { label: 'Blusas y tops por $17', query: 'blusa top' },
-  { label: 'Suecas & Tacones Mujer', query: 'suecas tacones plataformas' },
-  { label: 'Monos deportivos & Licras', query: 'deportivo licra' },
-  { label: 'Outfits Hombre Urbano', query: 'pullover abrigo conjunto' },
-  { label: 'Relojes Casio & Olevs', query: 'reloj casio olevs' },
+  { label: 'Vestidos largos', query: 'vestido largo' },
+  { label: 'Blusas y tops', query: 'blusa' },
+  { label: 'Suecas para mujer', query: 'suecas mujer' },
+  { label: 'Licras deportivas', query: 'licra' },
+  { label: 'Conjuntos para hombre', query: 'conjunto hombre' },
+  { label: 'Relojes', query: 'reloj' },
 ];
 
 export const StylistModal: React.FC<StylistModalProps> = ({
@@ -27,24 +29,11 @@ export const StylistModal: React.FC<StylistModalProps> = ({
 }) => {
   const [query, setQuery] = useState('vestido largo');
 
-  const recommendations = useMemo(() => {
-    const active = products.filter((p) => p.status === 'active');
-    if (!query.trim()) return active.filter((p) => p.featured).slice(0, 8);
-    const tokens = query.split(/\s+/).filter(Boolean);
-    const scored = active
-      .map((p) => {
-        let score = 0;
-        if (matchesSmartSearch(p, query)) score += 10;
-        tokens.forEach((t) => {
-          if (matchesSmartSearch(p, t)) score += 3;
-        });
-        if (p.featured) score += 2;
-        return { p, score };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score);
-    return scored.slice(0, 8).map((x) => x.p);
-  }, [products, query]);
+  const search = useMemo(
+    () => searchStylistProducts(products, query, settings.usd_to_mn_rate),
+    [products, query, settings.usd_to_mn_rate]
+  );
+  const recommendations = search.products;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -73,6 +62,9 @@ export const StylistModal: React.FC<StylistModalProps> = ({
         <div style={{ marginTop: 14 }}>
           <input
             className="admin-input"
+            aria-label="Buscar prendas en el asistente"
+            autoComplete="off"
+            spellCheck={true}
             placeholder="Ej: vestido vino talla S, suecas 39, abrigo hombre, reloj casio..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -92,16 +84,21 @@ export const StylistModal: React.FC<StylistModalProps> = ({
           ))}
         </div>
 
+        <div className="stylist-status" aria-live="polite">
+          {search.correctedQuery ? <>Buscando: <button type="button" className="stylist-correction" onClick={() => setQuery(search.correctedQuery!)}>{search.correctedQuery}</button></> : query.trim() ? `${search.total} ${search.total === 1 ? 'resultado' : 'resultados'}` : 'Algunas prendas destacadas'}
+        </div>
+        {query.trim() && recommendations.length === 0 && <div className="stylist-empty">No encontramos coincidencias. Prueba con otra prenda, color o talla.</div>}
         <div
           style={{
-            marginTop: 18,
+            marginTop: 14,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))',
             gap: 12,
           }}
         >
           {recommendations.map((prod) => (
-            <div
+            <button
+              type="button"
               key={prod.id}
               onClick={() => {
                 onSelectProduct(prod);
@@ -113,13 +110,12 @@ export const StylistModal: React.FC<StylistModalProps> = ({
                 borderRadius: 12,
                 overflow: 'hidden',
                 cursor: 'pointer',
+                padding: 0,
+                textAlign: 'left',
+                color: 'inherit',
               }}
             >
-              <img
-                src={prod.image_url}
-                alt={prod.title}
-                style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover' }}
-              />
+              <div className="stylist-image"><SmartImage src={prod.image_url} alt={prod.title} loading="lazy" variant="card" /></div>
               <div style={{ padding: 9 }}>
                 <div
                   style={{
@@ -133,10 +129,10 @@ export const StylistModal: React.FC<StylistModalProps> = ({
                   {prod.title}
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--maple-400)', marginTop: 3 }}>
-                  {formatUsd(prod.price)}
+                  {formatUsd(toUsdPrice(prod, settings.usd_to_mn_rate))}
                 </div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
