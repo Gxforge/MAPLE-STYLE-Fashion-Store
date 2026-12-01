@@ -455,7 +455,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </strong>
             <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Ver colección →</span>
           </div>
-          <div className="dept-rail no-scrollbar">
+          <div className="dept-rail" tabIndex={0} role="region" aria-label="Categorías, desplazamiento horizontal">
             {departmentCards.map((d) => (
               <button
                 key={d.id}
@@ -484,7 +484,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
       {/* Visual Story Circles */}
       <section className="section-container">
-        <div className="stories-rail no-scrollbar">
+        <div className="stories-rail" tabIndex={0} role="region" aria-label="Subcategorías, desplazamiento horizontal">
           {storyItems.map((st) => {
             const active = selectedCategory === st.id && !onlyFavorites;
             return (
@@ -543,7 +543,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </div>
           </div>
 
-          <div className="spotlight-rail no-scrollbar">
+          <div className="spotlight-rail" tabIndex={0} role="region" aria-label="Productos destacados, desplazamiento horizontal">
             {featuredProducts.map((prod) => (
               <ProductCard
                 key={`spot-${prod.id}`}
@@ -565,7 +565,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         <div className="filter-toolbar">
           {/* Row 1: Departments + Sort */}
           <div className="filter-row">
-            <div className="pill-scroll no-scrollbar">
+            <div className="pill-scroll">
               <button
                 type="button"
                 className={`filter-pill ${selectedDept === 'all' && !onlyFavorites ? 'active' : ''}`}
@@ -615,7 +615,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           {/* Row 2: Subcategories for selected Dept */}
           {selectedDept !== 'all' && (
-            <div className="pill-scroll no-scrollbar">
+            <div className="pill-scroll">
               <button
                 type="button"
                 className={`filter-pill ${selectedCategory === 'all' ? 'active' : ''}`}
@@ -640,7 +640,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           {/* Row 3: "¿Qué hay en mi talla?" + Price Filters */}
           <div className="filter-row">
-            <div className="pill-scroll no-scrollbar" style={{ alignItems: 'center' }}>
+            <div className="pill-scroll" style={{ alignItems: 'center' }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginRight: 4 }}>
                 Talla:
               </span>
@@ -656,7 +656,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               ))}
             </div>
 
-            <div className="pill-scroll no-scrollbar">
+            <div className="pill-scroll">
               <button
                 type="button"
                 className={`filter-pill ${priceFilter === 'under20' ? 'active' : ''}`}
