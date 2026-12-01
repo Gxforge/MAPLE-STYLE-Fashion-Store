@@ -1,15 +1,15 @@
-# 🍁 MAPLE STYLE | Fashion Store
+#  MAPLE STYLE | Fashion Store
 
 **Tu estilo, tu mejor versión.**
 
 Tienda online profesional de moda, calzado, conjuntos urbanos, carteras y relojes desarrollada con **React 19 + TypeScript + Vite + Supabase (PostgreSQL, Auth & Storage WebP) + Cloudflare Pages**.
 
-## 🌐 Enlaces Oficiales
+##  Enlaces Oficiales
 
 - **Tienda Pública:** `https://maplestyle.ddns.net` / `https://maplestyle.pages.dev`
 - **Panel de Administración:** `https://maplestyle.ddns.net/admin` / `https://maplestyle.pages.dev/admin`
 
-## ✨ Características Principales
+##  Características Principales
 
 - **Catálogo en Vivo con Supabase:** +180 productos optimizados en formato WebP ultraligero, organizados por departamentos y categorías.
 - **Doble Moneda en Tiempo Real (USD / MN):** Selector instantáneo entre USD, MN o vista combinada con tasa configurable desde `/admin`.
@@ -21,14 +21,14 @@ Tienda online profesional de moda, calzado, conjuntos urbanos, carteras y reloje
   - Edición rápida de precios en línea y 32 plantillas de tarifas masivas.
   - Gestión de pedidos a domicilio, categorías, textos de portada, horarios, tasa USD→MN y WhatsApp.
 
-## 🚀 Desarrollo Local
+##  Desarrollo Local
 
 ```bash
 npm install
 npm run dev
 ```
 
-## 📦 Compilación y Despliegue (Cloudflare Pages)
+##  Compilación y Despliegue (Cloudflare Pages)
 
 ```bash
 npm run build

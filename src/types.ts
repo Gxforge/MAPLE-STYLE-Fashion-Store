@@ -135,9 +135,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   store_name: 'MAPLE STYLE',
   store_subtitle: 'Fashion Store',
   slogan: 'Tu estilo, tu mejor versión.',
-  welcome_banner: '🍁✨ ¡BIENVENIDOS A MAPLE STYLE | FASHION STORE! ✨🍁',
+  welcome_banner: '¡BIENVENIDOS A MAPLE STYLE | FASHION STORE!',
   announcement_bar:
-    '🚚 Entregas exclusivamente a domicilio · 💳 Pagos en USD o MN · ⏰ Todos los días 8:00 AM – 6:00 PM',
+    'Entregas exclusivamente a domicilio · Pagos en USD o MN · Todos los días 8:00 AM – 6:00 PM',
   hero_badge: 'COLECCIÓN OFICIAL · TENDENCIAS ACTUALES',
   hero_title: 'Moda que te define. Tu estilo, tu mejor versión.',
   hero_subtitle:

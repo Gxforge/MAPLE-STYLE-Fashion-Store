@@ -120,7 +120,7 @@ export function buildSingleProductWhatsAppUrl(
   const link = buildProductShareUrl(product.sku);
 
   const lines = [
-    `🍁 *Hola ${settings.store_name}!* Me interesa este artículo:`,
+    `*Hola ${settings.store_name}!* Me interesa este artículo:`,
     ``,
     `• *Prenda:* ${product.title}`,
     `• *Código:* ${product.sku}`,
@@ -129,7 +129,7 @@ export function buildSingleProductWhatsAppUrl(
     `• *Precio:* ${formatUsd(usd)} (${formatMn(mn)})`,
     `• *Foto / Enlace:* ${link}`,
     ``,
-    `🚚 ¿Está disponible para entrega a domicilio?`,
+    `¿Está disponible para entrega a domicilio?`,
   ].filter(Boolean);
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -155,26 +155,26 @@ export function buildOrderWhatsAppUrl(params: {
     const link = buildProductShareUrl(item.product.sku);
     return `${idx + 1}. *${item.product.title}* (${item.product.sku})\n   Talla: *${item.size || 'Única'}*${
       item.color ? ` · Color: *${item.color}*` : ''
-    } · Cant: *${item.quantity}* · Subtotal: *${formatUsd(unitUsd * item.quantity)}*\n   📸 ${link}`;
+    } · Cant: *${item.quantity}* · Subtotal: *${formatUsd(unitUsd * item.quantity)}*\n    ${link}`;
   });
 
   const lines = [
-    `🍁✨ *NUEVO PEDIDO · ${params.settings.store_name}* ✨🍁`,
-    `🔖 *Código de Pedido:* ${params.orderCode}`,
+    `*NUEVO PEDIDO · ${params.settings.store_name}*`,
+    `*Código de Pedido:* ${params.orderCode}`,
     ``,
-    `👤 *Cliente:* ${params.customerName}`,
-    params.customerPhone ? `📱 *Teléfono:* ${params.customerPhone}` : null,
-    `🚚 *Entrega a domicilio:* ${params.deliveryAddress}${params.municipality ? ` (${params.municipality})` : ''}`,
-    `💳 *Pago preferido:* ${params.paymentCurrency} (${
+    `*Cliente:* ${params.customerName}`,
+    params.customerPhone ? `*Teléfono:* ${params.customerPhone}` : null,
+    `*Entrega a domicilio:* ${params.deliveryAddress}${params.municipality ? ` (${params.municipality})` : ''}`,
+    `*Pago preferido:* ${params.paymentCurrency} (${
       params.paymentMethod === 'transferencia' ? 'Transferencia' : 'Efectivo'
     })`,
     ``,
-    `🛍️ *Artículos solicitados:*`,
+    `*Artículos solicitados:*`,
     ...itemLines,
     ``,
-    `💰 *Total en USD:* ${formatUsd(params.subtotalUsd)}`,
-    `💵 *Equivalente en MN:* ${formatMn(params.subtotalMn)}`,
-    params.notes ? `📝 *Nota:* ${params.notes}` : null,
+    `*Total en USD:* ${formatUsd(params.subtotalUsd)}`,
+    `*Equivalente en MN:* ${formatMn(params.subtotalMn)}`,
+    params.notes ? `*Nota:* ${params.notes}` : null,
   ].filter(Boolean);
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;

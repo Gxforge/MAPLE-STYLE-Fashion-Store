@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Camera,
   Check,
   DollarSign,
   Edit3,
@@ -20,8 +21,10 @@ import {
   ShoppingBag,
   Star,
   Trash2,
+  Truck,
   Upload,
   X,
+  Zap,
 } from 'lucide-react';
 import type {
   Category,
@@ -64,7 +67,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 }) => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isAdminAuth, setIsAdminAuth] = useState(false);
-  const [adminUsername, setAdminUsername] = useState('Salet');
+  const [adminUsername, setAdminUsername] = useState('Admin');
 
   // Login form
   const [loginUser, setLoginUser] = useState('');
@@ -148,7 +151,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           .maybeSingle();
         if (mounted && adm) {
           setIsAdminAuth(true);
-          setAdminUsername(adm.username || 'Salet');
+          setAdminUsername(adm.username || 'Admin');
         }
       }
       if (mounted) setSessionChecked(true);
@@ -181,10 +184,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setLoginLoading(true);
     try {
       const res = await loginAdminWithUsernameOrEmail(loginUser, loginPass);
-      setAdminUsername(res.admin.username || 'Salet');
+      setAdminUsername(res.admin.username || 'Admin');
       setIsAdminAuth(true);
       await onRefreshAll();
-      notify(`🍁 Bienvenida, ${res.admin.username || 'Salet'}`);
+      notify(`Sesión iniciada · ${res.admin.username || 'Admin'}`);
     } catch (err: any) {
       setLoginError(err?.message || 'Error al iniciar sesión');
     } finally {
@@ -228,7 +231,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (raw === undefined) return;
     const val = Number(raw);
     if (!Number.isFinite(val) || val <= 0) {
-      notify('⚠️ Ingresa un precio válido mayor a 0');
+      notify('Ingresa un precio válido mayor a 0');
       return;
     }
     const { error } = await supabase
@@ -240,7 +243,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       return;
     }
     await onRefreshAll();
-    notify(`✅ Precio de ${prod.sku} actualizado a $${val} USD`);
+    notify(`Precio de ${prod.sku} actualizado a $${val} USD`);
   };
 
   const toggleProductStatus = async (prod: Product, nextStatus: ProductStatus) => {
@@ -250,7 +253,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       .eq('id', prod.id);
     if (!error) {
       await onRefreshAll();
-      notify(`✅ ${prod.sku} marcado como ${nextStatus}`);
+      notify(`${prod.sku} marcado como ${nextStatus}`);
     }
   };
 
@@ -261,7 +264,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       .eq('id', prod.id);
     if (!error) {
       await onRefreshAll();
-      notify(prod.featured ? 'Quitado de destacados' : '⭐ Destacado en portada');
+      notify(prod.featured ? 'Quitado de destacados' : 'Destacado en portada');
     }
   };
 
@@ -270,7 +273,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const { error } = await supabase.from('products').delete().eq('id', prod.id);
     if (!error) {
       await onRefreshAll();
-      notify(`🗑️ Producto ${prod.sku} eliminado`);
+      notify(`Producto ${prod.sku} eliminado`);
     }
   };
 
@@ -309,11 +312,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     e.preventDefault();
     if (!editingProduct) return;
     if (!editingProduct.title?.trim()) {
-      notify('⚠️ Escribe el nombre del producto');
+      notify('Escribe el nombre del producto');
       return;
     }
     if (!editingProduct.image_url?.trim()) {
-      notify('⚠️ Sube una foto del producto primero');
+      notify('Sube una foto del producto primero');
       return;
     }
 
@@ -354,7 +357,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         notify(`Error al crear: ${error.message}`);
         return;
       }
-      notify(`✅ Producto ${payload.sku} creado exitosamente`);
+      notify(`Producto ${payload.sku} creado exitosamente`);
     } else if (editingProduct.id) {
       const { error } = await supabase
         .from('products')
@@ -364,7 +367,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         notify(`Error al guardar: ${error.message}`);
         return;
       }
-      notify(`✅ Producto ${payload.sku} actualizado`);
+      notify(`Producto ${payload.sku} actualizado`);
     }
 
     setEditingProduct(null);
@@ -430,7 +433,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setBulkModalOpen(false);
       setBulkFiles([]);
       await onRefreshAll();
-      notify(`🎉 ${newRows.length} productos subidos y publicados`);
+      notify(`${newRows.length} productos subidos y publicados`);
     } catch (err: any) {
       notify(`Error en subida masiva: ${err?.message || 'Error'}`);
     } finally {
@@ -469,8 +472,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     await onRefreshAll();
     notify(
       syncProducts
-        ? `✅ Tarifa "${nextName}" ($${nextPrice} USD) aplicada a todos sus productos`
-        : `✅ Tarifa "${nextName}" guardada`
+        ? `Tarifa "${nextName}" ($${nextPrice} USD) aplicada a todos sus productos`
+        : `Tarifa "${nextName}" guardada`
     );
   };
 
@@ -498,7 +501,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       await supabase.from('products').update({ price: updatedPrice }).eq('id', p.id);
     }
     await onRefreshAll();
-    notify(`✅ Precios actualizados en ${targetList.length} productos`);
+    notify(`Precios actualizados en ${targetList.length} productos`);
   };
 
   // Save Store Settings
@@ -537,7 +540,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
     if (newPassword.trim()) {
       if (newPassword.trim().length < 6) {
-        notify('⚠️ La nueva contraseña debe tener al menos 6 caracteres');
+        notify('La nueva contraseña debe tener al menos 6 caracteres');
         return;
       }
       const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword.trim() });
@@ -549,7 +552,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
 
     await onRefreshAll();
-    notify('✅ Configuración de MAPLE STYLE guardada en vivo');
+    notify('Configuración de MAPLE STYLE guardada en vivo');
   };
 
   if (!sessionChecked) {
@@ -613,7 +616,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <input
                 className="admin-input"
                 style={{ marginTop: 5 }}
-                placeholder="Ej: Salet"
+                placeholder="Tu usuario de administración"
                 autoComplete="username"
                 value={loginUser}
                 onChange={(e) => setLoginUser(e.target.value)}
@@ -695,6 +698,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               ← Volver a la tienda pública
             </button>
           </form>
+
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', marginTop: 16 }}>
+            Desarrollado por{' '}
+            <a
+              href="https://studiolexair.ddns.net/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'var(--maple-400)', fontWeight: 700, textDecoration: 'none' }}
+            >
+              Studio Lexair
+            </a>{' '}
+            · Cuba
+          </div>
         </div>
       </div>
     );
@@ -1007,9 +1023,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         value={prod.status}
                         onChange={(e) => toggleProductStatus(prod, e.target.value as ProductStatus)}
                       >
-                        <option value="active">🟢 Disponible</option>
-                        <option value="sold_out">🟠 Agotado</option>
-                        <option value="hidden">⚫ Oculto</option>
+                         <option value="active">Disponible</option>
+                         <option value="sold_out">Agotado</option>
+                         <option value="hidden">Oculto</option>
                       </select>
 
                       <button
@@ -1070,7 +1086,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: 18 }}>
-                  💲 Plantillas de Precios Oficiales (+$2 USD ya incluidos)
+                  <DollarSign
+                    size={18}
+                    style={{ verticalAlign: "-3px", marginRight: 7, color: "var(--maple-500)" }}
+                  />
+                  Plantillas de Precios Oficiales (+$2 USD ya incluidos)
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
                   Cambia el precio de cualquier categoría aquí y pulsa{' '}
@@ -1099,7 +1119,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 borderColor: 'var(--maple-border)',
               }}
             >
-              <strong style={{ fontSize: 13.5 }}>⚡ Ajuste Rápido Masivo (+/- USD):</strong>
+              <strong style={{ fontSize: 13.5 }}>
+                <Zap
+                  size={14}
+                  style={{ verticalAlign: "-2px", marginRight: 5, color: "var(--maple-500)" }}
+                />
+                Ajuste Rápido Masivo (+/- USD):
+              </strong>
               <select
                 className="admin-select"
                 style={{ width: 'auto' }}
@@ -1234,7 +1260,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="admin-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: 0 }}>🚚 Pedidos a Domicilio Recibidos</h3>
+                <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+                  <Truck size={19} color="var(--maple-500)" />
+                  Pedidos a Domicilio Recibidos
+                </h3>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
                   Cambia el estado para que el cliente pueda rastrearlo en vivo con su código MS-XXXX.
                 </p>
@@ -1263,7 +1292,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </strong>{' '}
                       · <strong>{ord.customer_name}</strong>
                       <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                        📍 {ord.delivery_address} {ord.municipality ? `(${ord.municipality})` : ''} · 💳{' '}
+                        {ord.delivery_address} {ord.municipality ? `(${ord.municipality})` : ''} · {' '}
                         {ord.payment_currency} ({ord.payment_method})
                       </div>
                     </div>
@@ -1280,17 +1309,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           notify(`Estado de ${ord.order_code} actualizado a ${nextSt}`);
                         }}
                       >
-                        <option value="nuevo">🟡 Nuevo</option>
-                        <option value="confirmado">🔵 Confirmado</option>
-                        <option value="en_camino">🟠 En camino</option>
-                        <option value="entregado">🟢 Entregado</option>
-                        <option value="cancelado">🔴 Cancelado</option>
+                        <option value="nuevo">Nuevo</option>
+                        <option value="confirmado">Confirmado</option>
+                        <option value="en_camino">En camino</option>
+                        <option value="entregado">Entregado</option>
+                        <option value="cancelado">Cancelado</option>
                       </select>
 
                       {ord.customer_phone && (
                         <a
                           href={`https://wa.me/${cleanWhatsAppPhone(ord.customer_phone)}?text=${encodeURIComponent(
-                            `🍁 Hola ${ord.customer_name}, te escribimos de MAPLE STYLE sobre tu pedido ${ord.order_code}.`
+                            `Hola ${ord.customer_name}, te escribimos de MAPLE STYLE sobre tu pedido ${ord.order_code}.`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -1372,7 +1401,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 if (!error) {
                   setNewCatForm({ id: '', name: '', department: 'mujer', sort_order: 180 });
                   await onRefreshAll();
-                  notify('✅ Categoría guardada');
+                  notify('Categoría guardada');
                 }
               }}
               style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}
@@ -1449,7 +1478,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {/* ==================== TAB 5: AJUSTES DE TIENDA ==================== */}
         {activeTab === 'settings' && (
           <form onSubmit={handleSaveSettings} className="admin-card" style={{ display: 'grid', gap: 16 }}>
-            <h3 style={{ margin: 0 }}>⚙️ Configuración General de MAPLE STYLE</h3>
+            <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+              <Settings size={19} color="var(--maple-500)" />
+              Configuración General de MAPLE STYLE
+            </h3>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
               <div>
@@ -1545,20 +1577,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 value={settingsForm.welcome_banner}
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, welcome_banner: e.target.value })
-                }
-              />
-            </div>
-
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                Barra Superior Informativa
-              </label>
-              <input
-                className="admin-input"
-                style={{ marginTop: 4 }}
-                value={settingsForm.announcement_bar}
-                onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, announcement_bar: e.target.value })
                 }
               />
             </div>
@@ -1687,7 +1705,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>
-                {isCreatingProduct ? '✨ Subir Nuevo Producto' : `Editar ${editingProduct.sku}`}
+                {isCreatingProduct ? 'Subir Nuevo Producto' : `Editar ${editingProduct.sku}`}
               </h3>
               <button
                 type="button"
@@ -1744,7 +1762,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             ? { ...prev, image_url: res.publicUrl, image_path: res.storagePath }
                             : prev
                         );
-                        notify('📸 Foto optimizada y subida');
+                        notify('Foto optimizada y subida');
                       } catch (err: any) {
                         notify(err?.message || 'Error al subir');
                       } finally {
@@ -1781,7 +1799,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               }
                             : prev
                         );
-                        notify('📸 Foto extra añadida');
+                        notify('Foto extra añadida');
                       } finally {
                         setUploadingImg(false);
                       }
@@ -1988,7 +2006,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     setEditingProduct({ ...editingProduct, featured: e.target.checked })
                   }
                 />
-                ⭐ Destacar en "Lo Más Pedido"
+                <Star
+                  size={14}
+                  style={{ verticalAlign: "-2px", marginRight: 5, color: "#f59e0b" }}
+                />
+                Destacar en "Lo Más Pedido"
               </label>
 
               <div style={{ display: 'flex', gap: 10 }}>
@@ -2019,7 +2041,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onSubmit={handleBulkUploadSubmit}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0 }}>📸 Subida Múltiple de Fotos</h3>
+              <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+                <Camera size={19} color="var(--maple-500)" />
+                Subida Múltiple de Fotos
+              </h3>
               <button
                 type="button"
                 className="icon-btn"
@@ -2131,7 +2156,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               if (!error) {
                 setNewPresetModal(false);
                 await onRefreshAll();
-                notify('✅ Nueva tarifa creada');
+                notify('Nueva tarifa creada');
               }
             }}
           >

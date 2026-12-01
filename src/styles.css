@@ -1088,3 +1088,49 @@ a {
   align-items: center;
   gap: 8px;
 }
+
+/* Footer Studio Lexair credit (identidad del desarrollador) */
+.footer-studio-credit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.footer-studio-link {
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+
+.footer-studio-link:hover {
+  color: var(--maple-400);
+}
+
+.footer-studio-dot {
+  opacity: 0.55;
+}
+
+.footer-studio-place {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Selector de moneda dentro del header */
+.header-currency {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 720px) {
+  .header-currency button {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+}

@@ -37,13 +37,13 @@ import { ProductModal } from './ProductModal';
 import { CartDrawer } from './CartDrawer';
 import { OrderTrackerModal } from './OrderTrackerModal';
 import { StylistModal } from './StylistModal';
+import { MapleIcon } from './MapleIcon';
 
 interface StorefrontViewProps {
   settings: StoreSettings;
   categories: Category[];
   products: Product[];
   loading: boolean;
-  onNavigateAdmin: () => void;
 }
 
 const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '36', '37', '38', '39', '40', '42', '43'];
@@ -53,7 +53,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   categories,
   products,
   loading,
-  onNavigateAdmin,
 }) => {
   const [currencyView, setCurrencyView] = useState<CurrencyView>('BOTH');
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,7 +142,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     setFavorites((prev) => {
       const exists = prev.includes(productId);
       const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-      showToast(exists ? 'Eliminado de favoritos' : '❤️ Guardado en tus favoritos');
+      showToast(exists ? 'Eliminado de favoritos' : 'Guardado en tus favoritos');
       return next;
     });
   };
@@ -160,7 +159,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       }
       return [...prev, { key, product, size: cleanSize, color: cleanColor, quantity: 1 }];
     });
-    showToast(`🛍️ ${product.title} (${cleanSize}) agregado a tu bolsa`);
+    showToast(`${product.title} (${cleanSize}) agregado a tu bolsa`);
   };
 
   const updateCartQty = (key: string, delta: number) => {
@@ -292,54 +291,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
   return (
     <div style={{ paddingBottom: 76 }}>
-      {/* Top Announcement Bar */}
-      <div className="top-announcement">
-        <div className="top-announcement-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                background: openNow ? '#22c55e' : '#f59e0b',
-                boxShadow: openNow ? '0 0 10px #22c55e' : 'none',
-                display: 'inline-block',
-              }}
-            />
-            <span>{settings.announcement_bar}</span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 11.5, color: 'var(--maple-300)' }} className="hide-mobile">
-              1 USD = {settings.usd_to_mn_rate} MN
-            </span>
-            <div className="currency-toggle" role="group" aria-label="Selector de moneda">
-              <button
-                type="button"
-                className={currencyView === 'USD' ? 'active' : ''}
-                onClick={() => setCurrencyView('USD')}
-              >
-                USD
-              </button>
-              <button
-                type="button"
-                className={currencyView === 'BOTH' ? 'active' : ''}
-                onClick={() => setCurrencyView('BOTH')}
-              >
-                USD + MN
-              </button>
-              <button
-                type="button"
-                className={currencyView === 'MN' ? 'active' : ''}
-                onClick={() => setCurrencyView('MN')}
-              >
-                MN
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Sticky Header */}
       <header className="site-header">
         <div className="site-header-inner">
@@ -387,6 +338,34 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
           </div>
 
           <div className="header-actions">
+            <div
+              className="currency-toggle header-currency"
+              role="group"
+              aria-label="Selector de moneda"
+            >
+              <button
+                type="button"
+                className={currencyView === 'USD' ? 'active' : ''}
+                onClick={() => setCurrencyView('USD')}
+              >
+                USD
+              </button>
+              <button
+                type="button"
+                className={currencyView === 'BOTH' ? 'active' : ''}
+                onClick={() => setCurrencyView('BOTH')}
+              >
+                USD + MN
+              </button>
+              <button
+                type="button"
+                className={currencyView === 'MN' ? 'active' : ''}
+                onClick={() => setCurrencyView('MN')}
+              >
+                MN
+              </button>
+            </div>
+
             <button
               type="button"
               className="icon-btn hide-mobile"
@@ -465,7 +444,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 href={`https://wa.me/${cleanWhatsAppPhone(
                   settings.whatsapp_number
                 )}?text=${encodeURIComponent(
-                  `🍁 Hola ${settings.store_name}, quiero consultar sobre los modelos disponibles en el catálogo.`
+                  `Hola ${settings.store_name}, quiero consultar sobre los modelos disponibles en el catálogo.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -514,8 +493,18 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 }}
               />
               <div>
-                <div style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>
-                  {openNow ? '🟢 Abierto Ahora' : '🍁 Pedidos Online 24/7'}
+                <div style={{ fontSize: 12, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      background: openNow ? '#22c55e' : '#ff6a00',
+                      boxShadow: openNow ? '0 0 10px #22c55e' : '0 0 10px #ff6a00',
+                      display: 'inline-block',
+                    }}
+                  />
+                  {openNow ? 'Abierto Ahora' : 'Pedidos Online 24/7'}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--maple-300)', fontWeight: 600 }}>
                   {settings.schedule_text}
@@ -729,7 +718,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                   style={{ borderColor: '#ef4444', color: '#fca5a5' }}
                   onClick={resetAllFilters}
                 >
-                  Limpiar filtros ✕
+                  <X size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />Limpiar filtros
                 </button>
               )}
             </div>
@@ -749,7 +738,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         >
           <span>
             Mostrando <strong style={{ color: '#fff' }}>{filteredProducts.length}</strong> modelos
-            {onlyFavorites ? ' en tus Favoritos ❤️' : ''}
+            {onlyFavorites ? ' en tus favoritos' : ''}
             {selectedSize ? ` · Talla ${selectedSize}` : ''}
           </span>
         </div>
@@ -874,7 +863,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         <div className="info-cards-grid">
           <div className="info-card">
             <Truck size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>🚚 Entregas a Domicilio</h4>
+            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Entregas a Domicilio</h4>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {settings.delivery_info} Llevamos tu pedido directo a la puerta de tu casa con total seguridad.
             </p>
@@ -882,7 +871,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           <div className="info-card">
             <CreditCard size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>💳 Métodos de Pago</h4>
+            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Métodos de Pago</h4>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {settings.payment_info} Cambia la vista entre USD y MN en cualquier momento arriba en la tienda.
             </p>
@@ -890,7 +879,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           <div className="info-card">
             <Clock size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>⏰ Horario de Atención</h4>
+            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Horario de Atención</h4>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {settings.schedule_text}. Puedes armar tu pedido en la web a cualquier hora y te atendemos de inmediato.
             </p>
@@ -898,7 +887,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
           <div className="info-card">
             <MessageCircle size={24} color="var(--maple-500)" style={{ marginBottom: 10 }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>📸 Atención Personalizada</h4>
+            <h4 style={{ margin: '0 0 6px', fontSize: 16 }}>Atención Personalizada</h4>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               ¿Te interesa algún artículo? Agrégalo a tu bolsa o toca el botón de WhatsApp indicando foto, talla y color.
             </p>
@@ -938,11 +927,25 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               }}
             />
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 16 }}>
-                🍁 {settings.store_name} | {settings.store_subtitle}
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 16, display: 'flex', alignItems: 'center', gap: 7 }}>
+                <MapleIcon size={17} color="var(--maple-500)" />
+                {settings.store_name} | {settings.store_subtitle}
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                ✨ {settings.slogan} ✨
+                {settings.slogan}
+              </div>
+              <div className="footer-studio-credit">
+                <span>Tienda online hecha por</span>
+                <a
+                  href="https://studiolexair.ddns.net/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-studio-link"
+                >
+                  Studio Lexair
+                </a>
+                <span className="footer-studio-dot">·</span>
+                <span className="footer-studio-place">Cuba</span>
               </div>
             </div>
           </div>
@@ -954,14 +957,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
             >
               Seguir pedido
-            </button>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={onNavigateAdmin}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
-            >
-              Panel Admin
             </button>
           </div>
         </div>
@@ -1046,7 +1041,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
           onOrderCreated={(code) => {
             setLastOrderCode(code);
             setCartOpen(false);
-            showToast(`✅ Pedido ${code} registrado y listo en WhatsApp`);
+            showToast(`Pedido ${code} registrado y listo en WhatsApp`);
           }}
         />
       )}

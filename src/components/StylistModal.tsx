@@ -11,12 +11,12 @@ interface StylistModalProps {
 }
 
 const QUICK_PROMPTS = [
-  { label: '✨ Vestidos de noche & gala', query: 'vestido largo' },
-  { label: '🔥 Blusas y tops por $17', query: 'blusa top' },
-  { label: '👟 Suecas & Tacones Mujer', query: 'suecas tacones plataformas' },
-  { label: '🏋️‍♀️ Monos deportivos & Licras', query: 'deportivo licra' },
-  { label: '🕺 Outfits Hombre Urbano', query: 'pullover abrigo conjunto' },
-  { label: '⌚ Relojes Casio & Olevs', query: 'reloj casio olevs' },
+  { label: 'Vestidos de noche & gala', query: 'vestido largo' },
+  { label: 'Blusas y tops por $17', query: 'blusa top' },
+  { label: 'Suecas & Tacones Mujer', query: 'suecas tacones plataformas' },
+  { label: 'Monos deportivos & Licras', query: 'deportivo licra' },
+  { label: 'Outfits Hombre Urbano', query: 'pullover abrigo conjunto' },
+  { label: 'Relojes Casio & Olevs', query: 'reloj casio olevs' },
 ];
 
 export const StylistModal: React.FC<StylistModalProps> = ({

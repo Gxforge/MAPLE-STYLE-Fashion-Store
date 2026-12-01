@@ -325,7 +325,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   border: '1px solid var(--border-subtle)',
                 }}
               >
-                ✨ {product.fit_note}
+                {product.fit_note}
                 {product.description ? ` — ${product.description}` : ''}
               </p>
             )}

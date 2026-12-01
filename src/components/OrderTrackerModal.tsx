@@ -11,8 +11,8 @@ interface OrderTrackerModalProps {
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   nuevo: { label: 'Recibido · Pendiente de confirmar', color: '#f59e0b' },
   confirmado: { label: 'Confirmado · Preparando tu pedido', color: '#3b82f6' },
-  en_camino: { label: 'En camino a tu domicilio 🚚', color: '#ff6a00' },
-  entregado: { label: 'Entregado satisfactoriamente ✅', color: '#22c55e' },
+  en_camino: { label: 'En camino a tu domicilio', color: '#ff6a00' },
+  entregado: { label: 'Entregado satisfactoriamente', color: '#22c55e' },
   cancelado: { label: 'Pedido cancelado', color: '#ef4444' },
 };
 

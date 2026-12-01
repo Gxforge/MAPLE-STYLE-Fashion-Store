@@ -85,7 +85,6 @@ export const App: React.FC = () => {
       categories={categories}
       products={products}
       loading={loading}
-      onNavigateAdmin={() => navigate('/admin')}
     />
   );
 };
