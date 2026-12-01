@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award,
   Clock,
   CreditCard,
   ExternalLink,
   Flame,
   Heart,
   Home,
-  Lock,
   MessageCircle,
   PackageSearch,
   Search,
@@ -27,8 +25,6 @@ import type {
 } from '../types';
 import { DEPARTMENT_LABELS } from '../types';
 import {
-  cleanWhatsAppPhone,
-  isStoreOpenNow,
   matchesSmartSearch,
   toUsdPrice,
 } from '../lib/formatters';
@@ -294,7 +290,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   }, [selectedDept, selectedCategory, selectedSize, priceFilter, searchQuery, onlyFavorites]);
 
   const totalBagItems = cart.reduce((acc, it) => acc + it.quantity, 0);
-  const openNow = isStoreOpenNow(settings.open_hour, settings.close_hour);
   const scrollToCatalog = () => {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -448,101 +443,23 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         </div>
       </header>
 
-      {/* Hero Editorial Campaign */}
-      <section className="hero-section">
-        <div className="hero-card">
-          <div className="hero-content">
-            <h1 className="hero-heading">
-              Moda que te define.{' '}
-              <span className="accent">{settings.slogan || 'Tu estilo, tu mejor versión.'}</span>
-            </h1>
-
-            <p className="hero-sub">{settings.hero_subtitle}</p>
-
-            <div className="hero-cta-row">
-              <button type="button" className="btn-maple" onClick={scrollToCatalog}>
-                <Flame size={17} />
-                <span>Explorar Colección ({publicProducts.length})</span>
-              </button>
-
-              <a
-                href={`https://wa.me/${cleanWhatsAppPhone(
-                  settings.whatsapp_number
-                )}?text=${encodeURIComponent(
-                  `Hola ${settings.store_name}, quiero consultar sobre los modelos disponibles en el catálogo.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline-glow"
-              >
-                <MessageCircle size={17} color="#25d366" />
-                <span>Atención por WhatsApp</span>
-              </a>
-            </div>
-
-            <div className="hero-pillars">
-              <div className="hero-pillar">
-                <Sparkles size={16} />
-                <span>Tendencias Actuales</span>
-              </div>
-              <div className="hero-pillar">
-                <Award size={16} />
-                <span>Calidad Garantizada</span>
-              </div>
-              <div className="hero-pillar">
-                <Truck size={16} />
-                <span>Envíos a Domicilio</span>
-              </div>
-              <div className="hero-pillar">
-                <Lock size={16} />
-                <span>Compra Segura</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-visual">
-            <img
-              src="/hero-editorial.webp"
-              alt="MAPLE STYLE Editorial"
-              className="editorial-bg"
-            />
-            <div className="hero-floating-emblem">
-              <img
-                src="/logo-square.webp"
-                alt="Emblema Maple Style"
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '50%',
-                  border: '1.5px solid var(--maple-500)',
-                }}
-              />
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: openNow ? '#22c55e' : '#ff6a00',
-                      boxShadow: openNow ? '0 0 10px #22c55e' : '0 0 10px #ff6a00',
-                      display: 'inline-block',
-                    }}
-                  />
-                  {openNow ? 'Abierto Ahora' : 'Pedidos Online 24/7'}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--maple-300)', fontWeight: 600 }}>
-                  {settings.schedule_text}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tarjetas grandes de departamento */}
+      {/* Tarjetas grandes de departamento (primero, estilo Yole Shop) */}
       {departmentCards.length > 0 && (
-        <section className="section-container" style={{ marginTop: 14 }}>
+        <section className="section-container" style={{ marginTop: 16 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              marginBottom: 10,
+              gap: 10,
+            }}
+          >
+            <strong style={{ fontSize: 14.5, color: 'var(--text-secondary)', fontWeight: 800 }}>
+              Desliza las {departmentCards.length} categorías
+            </strong>
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Ver colección →</span>
+          </div>
           <div className="dept-rail no-scrollbar">
             {departmentCards.map((d) => (
               <button
